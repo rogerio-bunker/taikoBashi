@@ -106,7 +106,9 @@
     $$("[data-key]").forEach((el) => (el.value = t[el.dataset.key]))
     $$("[data-hex]").forEach((el) => (el.value = t[el.dataset.hex].toUpperCase()))
     $("#overlay-out").textContent = t.overlay + "%"
-    $("#opacity-out").textContent = t.buttonBgOpacity + "%"
+    $("#ink-auto").checked = t.buttonTextAuto
+    $("#ink-manual").hidden = t.buttonTextAuto
+    renderStyle()
     renderBackgrounds()
     renderContrast()
     renderFit()
@@ -185,6 +187,9 @@
   function renderContentEditor() {
     const c = theme.content
     $("#handle-text").value = c.handle
+    $("#title-text").value = c.title
+    $("#subtitle-text").value = c.subtitle
+    $("#marquee-text").value = c.marquee
 
     const links = $("#links-list")
     links.innerHTML = ""
@@ -244,8 +249,130 @@
     changed()
   })
 
-  $("#handle-text").addEventListener("input", (e) => {
-    theme.content.handle = e.target.value
+  for (const [id, key] of [
+    ["#handle-text", "handle"],
+    ["#title-text", "title"],
+    ["#subtitle-text", "subtitle"],
+    ["#marquee-text", "marquee"],
+  ]) {
+    $(id).addEventListener("input", (e) => {
+      theme.content[key] = e.target.value
+      changed()
+    })
+  }
+
+  // ---------- Visual: prontos, estilo dos botões e fonte ----------
+  function optionButton(className, onClick) {
+    const b = document.createElement("button")
+    b.type = "button"
+    b.className = className
+    b.setAttribute("role", "radio")
+    b.addEventListener("click", onClick)
+    return b
+  }
+
+  const presetsBox = $("#presets")
+  for (const [key, p] of Object.entries(ThemeKit.PRESETS)) {
+    const b = optionButton("preset", () => applyPreset(key))
+    b.dataset.preset = key
+    const sw = document.createElement("span")
+    sw.className = "preset-swatch"
+    for (const m of ["light", "dark"]) {
+      const half = document.createElement("span")
+      half.style.background = p[m].pageBg
+      const dot = document.createElement("i")
+      dot.style.background = p[m].buttonBg
+      const line = document.createElement("b")
+      line.style.background = p[m].text
+      half.append(line, dot)
+      sw.appendChild(half)
+    }
+    const name = document.createElement("span")
+    name.className = "preset-name"
+    name.textContent = p.label
+    name.style.fontFamily = `"${ThemeKit.FONTS[p.font].family}", sans-serif`
+    b.append(sw, name)
+    presetsBox.appendChild(b)
+  }
+
+  function applyPreset(key) {
+    const p = ThemeKit.PRESETS[key]
+    for (const m of ["light", "dark"]) {
+      Object.assign(theme[m], p[m], { buttonTextAuto: true })
+    }
+    theme.style.font = p.font
+    theme.sizes.buttonRadius = p.radius
+    render()
+    changed()
+    toast(`Visual "${p.label}" aplicado nos dois modos. Clique em Salvar para publicar.`)
+  }
+
+  const styleBox = $("#btn-style")
+  for (const [key, label] of Object.entries(ThemeKit.BUTTON_STYLES)) {
+    const b = optionButton("", () => {
+      theme[mode].buttonStyle = key
+      render()
+      changed()
+    })
+    b.dataset.bstyle = key
+    const sample = document.createElement("span")
+    sample.className = "style-sample " + key
+    b.append(sample, document.createTextNode(label))
+    styleBox.appendChild(b)
+  }
+
+  const fontsBox = $("#fonts")
+  for (const [key, f] of Object.entries(ThemeKit.FONTS)) {
+    ThemeKit.loadFont(key)
+    const b = optionButton("font-opt", () => {
+      theme.style.font = key
+      render()
+      changed()
+    })
+    b.dataset.font = key
+    const sample = document.createElement("span")
+    sample.className = "font-sample"
+    sample.textContent = "Taiko Bashi"
+    sample.style.fontFamily = `"${f.family}", sans-serif`
+    sample.style.fontWeight = f.weight
+    if (f.upper) sample.style.textTransform = "uppercase"
+    const label = document.createElement("span")
+    label.className = "font-label"
+    label.textContent = f.label
+    b.append(sample, label)
+    fontsBox.appendChild(b)
+  }
+
+  function renderStyle() {
+    const t = theme[mode]
+    $$("[data-bstyle]").forEach((b) => {
+      b.setAttribute("aria-checked", String(b.dataset.bstyle === t.buttonStyle))
+      b.setAttribute("aria-selected", String(b.dataset.bstyle === t.buttonStyle))
+      const s = b.querySelector(".style-sample")
+      s.style.setProperty("--a", t.buttonBg)
+      s.style.setProperty("--p", t.pageBg)
+      s.style.setProperty("--t", t.text)
+      s.style.setProperty("--ink", ThemeKit.buttonInk(t))
+    })
+    $$("[data-font]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.font === theme.style.font)))
+    // Marca o visual pronto se as cores ainda forem as dele
+    $$("[data-preset]").forEach((b) => {
+      const p = ThemeKit.PRESETS[b.dataset.preset]
+      const same =
+        p.font === theme.style.font &&
+        ["light", "dark"].every((m) =>
+          Object.entries(p[m]).every(([k, v]) => String(theme[m][k]).toLowerCase() === v)
+        )
+      b.setAttribute("aria-checked", String(same))
+    })
+  }
+
+  $("#ink-auto").addEventListener("change", (e) => {
+    const t = theme[mode]
+    t.buttonTextAuto = e.target.checked
+    // Ao desligar, começa pela cor automática atual (e não por uma cor antiga ilegível)
+    if (!t.buttonTextAuto) t.buttonText = ThemeKit.inkOn(t.buttonBg)
+    render()
     changed()
   })
 
@@ -275,10 +402,10 @@
     width: "Largura da área dos botões",
     buttonPad: "Altura dos botões",
     buttonFont: "Tamanho da letra dos botões",
-    buttonRadius: "Arredondamento dos cantos",
+    buttonRadius: "Arredondamento dos botões",
     buttonGap: "Espaço entre os botões",
     logo: "Tamanho do logo",
-    handle: "Tamanho do nome abaixo do logo",
+    handle: "Tamanho do @ abaixo do logo",
     icons: "Tamanho dos ícones",
   }
 
@@ -485,22 +612,30 @@
     })
   }
 
+  // Abaixo de 3:1 fica difícil de ler; abaixo de 4,5:1 é aceitável só para letra grande
   function renderContrast() {
-    const t = theme[mode]
     const el = $("#contrast")
-    if (t.buttonBgOpacity < 60) {
-      el.className = "hint info"
-      el.textContent = "Botões transparentes: a leitura depende da imagem de fundo. Confira na prévia."
-      return
+    el.innerHTML = ""
+    for (const r of ThemeKit.readability(theme[mode])) {
+      const p = document.createElement("p")
+      const level = r.ratio < 3 ? "warn" : r.ratio < 4.5 ? "info" : "ok"
+      p.className = "hint " + level
+      p.textContent =
+        level === "warn"
+          ? `⚠️ ${r.what}: difícil de ler. Escolha cores mais diferentes entre si.`
+          : level === "info"
+            ? `${r.what}: leitura razoável. Dá pra melhorar com mais diferença entre as cores.`
+            : `✓ ${r.what}: boa leitura.`
+      el.appendChild(p)
     }
-    const ratio = ThemeKit.contrastRatio(t.buttonText, t.buttonBg)
-    if (ratio < 4.5) {
-      el.className = "hint warn"
-      el.textContent = `⚠️ Contraste baixo (${ratio.toFixed(1)}:1). O texto dos botões pode ficar difícil de ler.`
-    } else {
-      el.className = "hint ok"
-      el.textContent = `✓ Boa leitura (contraste ${ratio.toFixed(1)}:1)`
-    }
+  }
+
+  // Modos com alguma parte ilegível (para avisar antes de salvar)
+  function unreadableModes() {
+    const names = { light: "claro", dark: "escuro" }
+    return ["light", "dark"]
+      .filter((m) => ThemeKit.readability(theme[m]).some((r) => r.ratio < 3))
+      .map((m) => names[m])
   }
 
   function changed() {
@@ -579,7 +714,7 @@
   // ---------- Upload de imagem ----------
   const MAX_BYTES = 4.8 * 1024 * 1024 // limite do bucket é 5 MB
   const MAX_SIDE = 4096
-  const MIN_GOOD_SIDE = 2000 // abaixo disso a foto estica e borra na tela
+  const MIN_GOOD_SIDE = 1400 // abaixo disso a foto estica e borra na tela
   const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }
 
   // Mantém a foto original sempre que possível; só reduz se passar dos limites
@@ -667,6 +802,14 @@
 
   // ---------- Salvar ----------
   saveBtn.addEventListener("click", async () => {
+    const bad = unreadableModes()
+    if (
+      bad.length &&
+      !confirm(
+        `No modo ${bad.join(" e no modo ")}, algum texto vai ficar difícil de ler (veja os avisos em "Cores").\n\nSalvar mesmo assim?`
+      )
+    )
+      return
     saveBtn.disabled = true
     saveBtn.textContent = "Salvando…"
     const { data, error } = await sb

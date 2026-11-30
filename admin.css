@@ -597,3 +597,132 @@ input[type="range"] {
   background: rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
+
+/* ===== Visual: prontos, estilo dos botões e fontes ===== */
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+.preset,
+.font-opt {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.preset:hover,
+.font-opt:hover {
+  transform: translateY(-1px);
+}
+.preset[aria-checked="true"],
+.font-opt[aria-checked="true"] {
+  border-color: var(--accent);
+}
+.preset-swatch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.preset-swatch > span {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.preset-swatch b {
+  display: block;
+  width: 70%;
+  height: 4px;
+  border-radius: 2px;
+}
+.preset-swatch i {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+}
+.preset-name {
+  font-size: 14px;
+  padding: 0 2px;
+}
+
+.seg.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.seg.three button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.seg.three button[aria-selected="true"] {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.style-sample {
+  display: block;
+  width: 100%;
+  max-width: 96px;
+  height: 22px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.style-sample.solid {
+  background: var(--a);
+  box-shadow: 0 0 0 4px var(--p);
+}
+.style-sample.soft {
+  background: color-mix(in srgb, var(--a) 18%, var(--p));
+  box-shadow: 0 0 0 4px var(--p);
+}
+.style-sample.outline {
+  border-color: var(--a);
+  background: var(--p);
+  box-shadow: 0 0 0 4px var(--p);
+}
+
+.fonts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.font-opt {
+  gap: 2px;
+  padding: 10px 12px;
+}
+.font-sample {
+  font-size: 22px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.font-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.contrast {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#ink-manual[hidden] {
+  display: none;
+}
