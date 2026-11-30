@@ -55,16 +55,32 @@
           </div>
 
           <div class="card">
-            <h2>Imagem de fundo</h2>
-            <p class="muted small">Toque nas fotos para escolher quais aparecem no site (✓ = aparece). Se tiver mais de uma marcada, o site sorteia uma a cada visita.</p>
+            <h2>Visual</h2>
+            <p class="muted small">Comece por um visual pronto: as cores já combinam e são fáceis de ler. Vale para os dois modos; depois dá pra ajustar.</p>
+            <div id="presets" class="presets"></div>
+
+            <div class="field">
+              <span>Estilo dos botões</span>
+              <div class="seg three" id="btn-style" role="radiogroup" aria-label="Estilo dos botões"></div>
+            </div>
+
+            <div class="field">
+              <span>Fonte do título e da faixa</span>
+              <div id="fonts" class="fonts" role="radiogroup" aria-label="Fonte do título"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Foto de destaque</h2>
+            <p class="muted small">A foto grande do topo (no computador, fica do lado esquerdo). Toque nas fotos para escolher quais aparecem (✓ = aparece). Se tiver mais de uma marcada, o site sorteia uma a cada visita.</p>
             <div id="bg-list" class="bg-list"></div>
-            <p class="muted small">Para ficar nítido, envie a foto <strong>original</strong> da câmera ou da galeria (de preferência com 2000 pixels ou mais). Fotos baixadas do WhatsApp, do Instagram ou de stories vêm comprimidas e ficam borradas. Fotos marcadas com ⚠️ são pequenas demais.</p>
+            <p class="muted small">Para ficar nítido, envie a foto <strong>original</strong> da câmera ou da galeria (de preferência com 1500 pixels ou mais). Fotos baixadas do WhatsApp, do Instagram ou de stories vêm comprimidas e ficam borradas. Fotos marcadas com ⚠️ são pequenas demais.</p>
             <label class="btn secondary upload">
               <input type="file" id="bg-upload" accept="image/jpeg,image/png,image/webp" hidden />
               <span id="upload-label">+ Adicionar imagem</span>
             </label>
             <label class="field">
-              <span>Escurecer a imagem <output id="overlay-out"></output></span>
+              <span>Escurecer a foto <output id="overlay-out"></output></span>
               <input type="range" min="0" max="90" step="1" data-key="overlay" />
             </label>
           </div>
@@ -78,12 +94,25 @@
             </label>
             <label class="check-row">
               <input type="checkbox" data-layout="showHandle" />
-              <span>Mostrar o nome abaixo do logo</span>
+              <span>Mostrar o @ abaixo do logo</span>
             </label>
             <label class="field">
-              <span>Nome abaixo do logo</span>
+              <span>@ abaixo do logo</span>
               <input type="text" id="handle-text" maxlength="60" placeholder="@taikobashi.sushi" />
             </label>
+            <label class="field">
+              <span>Título grande</span>
+              <input type="text" id="title-text" maxlength="40" placeholder="Taiko Bashi" />
+            </label>
+            <label class="field">
+              <span>Subtítulo</span>
+              <input type="text" id="subtitle-text" maxlength="80" placeholder="Sushi · Porto Alegre" />
+            </label>
+            <label class="field">
+              <span>Faixa animada (separe as frases com ✱)</span>
+              <input type="text" id="marquee-text" maxlength="120" placeholder="Peça já ✱ Delivery ✱ Retirada" />
+            </label>
+            <p class="muted small">Deixe o título, o subtítulo ou a faixa vazios para esconder.</p>
             <label class="field">
               <span>Botão claro/escuro</span>
               <select id="switch-pos"></select>
@@ -136,37 +165,41 @@
           </div>
 
           <div class="card">
-            <h2>Cores dos botões</h2>
+            <h2>Cores</h2>
+            <p class="muted small">Cada modo (claro/escuro) tem as suas cores. Use as abas lá em cima para trocar.</p>
             <div class="field">
-              <span>Cor de fundo dos botões</span>
+              <span>Cor da página (o fundo atrás de tudo)</span>
               <div class="color-row">
-                <input type="color" data-key="buttonBg" aria-label="Cor de fundo dos botões" />
-                <input type="text" data-hex="buttonBg" maxlength="7" spellcheck="false" />
+                <input type="color" data-key="pageBg" aria-label="Cor da página" />
+                <input type="text" data-hex="pageBg" maxlength="7" spellcheck="false" />
               </div>
             </div>
-            <label class="field">
-              <span>Opacidade do fundo <output id="opacity-out"></output></span>
-              <input type="range" min="0" max="100" step="1" data-key="buttonBgOpacity" />
-            </label>
             <div class="field">
-              <span>Cor do texto dos botões</span>
-              <div class="color-row">
-                <input type="color" data-key="buttonText" aria-label="Cor do texto dos botões" />
-                <input type="text" data-hex="buttonText" maxlength="7" spellcheck="false" />
-              </div>
-            </div>
-            <p id="contrast" class="hint"></p>
-          </div>
-
-          <div class="card">
-            <h2>Cor dos textos</h2>
-            <div class="field">
-              <span>Cor dos textos (nome, ícones e rodapé)</span>
+              <span>Cor dos textos (título, @, ícones e rodapé)</span>
               <div class="color-row">
                 <input type="color" data-key="text" aria-label="Cor dos textos" />
                 <input type="text" data-hex="text" maxlength="7" spellcheck="false" />
               </div>
             </div>
+            <div class="field">
+              <span>Cor dos botões e da faixa</span>
+              <div class="color-row">
+                <input type="color" data-key="buttonBg" aria-label="Cor dos botões" />
+                <input type="text" data-hex="buttonBg" maxlength="7" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field" id="ink-field">
+              <span>Cor das letras dos botões</span>
+              <label class="check-row">
+                <input type="checkbox" id="ink-auto" />
+                <span>Automática, sempre legível (recomendado)</span>
+              </label>
+              <div class="color-row" id="ink-manual">
+                <input type="color" data-key="buttonText" aria-label="Cor das letras dos botões" />
+                <input type="text" data-hex="buttonText" maxlength="7" spellcheck="false" />
+              </div>
+            </div>
+            <div id="contrast" class="contrast"></div>
           </div>
 
           <div class="actions">

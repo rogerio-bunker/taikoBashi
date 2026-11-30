@@ -67,7 +67,7 @@ function toggleMode() {
   const overlay = document.createElement("div")
   overlay.style.cssText =
     "position:fixed;top:0;left:0;width:100%;height:100%;z-index:9998;pointer-events:none;opacity:0;transition:opacity 0.4s ease;"
-  overlay.style.background = goingToLight ? "#fff" : "#000"
+  overlay.style.background = ThemeKit.merge(currentTheme)[goingToLight ? "light" : "dark"].pageBg
   document.body.appendChild(overlay)
 
   // Fade in do overlay

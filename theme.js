@@ -1,4 +1,4 @@
-// Tema personalizável do site (cores, fundos, textos, links e tamanhos).
+// Tema personalizável do site (cores, foto, fonte, textos, links e tamanhos).
 // Os valores vêm do Supabase (tabela site_theme) e caem nestes padrões se faltar algo.
 ;(function () {
   const DEFAULT_THEME = {
@@ -6,19 +6,23 @@
       backgrounds: ["./assets/novafoto.jpg"],
       library: [],
       overlay: 0,
-      text: "#1a1a2e",
-      buttonBg: "#ffffff",
-      buttonBgOpacity: 82,
-      buttonText: "#1a1a2e",
+      pageBg: "#f4ecd6",
+      text: "#1f1a17",
+      buttonBg: "#c8202a",
+      buttonText: "#fffaf2",
+      buttonTextAuto: true,
+      buttonStyle: "solid",
     },
     dark: {
       backgrounds: ["./assets/darkmode1.png", "./assets/darkmode2.png"],
       library: [],
-      overlay: 55,
-      text: "#f0ebe4",
-      buttonBg: "#ffffff",
-      buttonBgOpacity: 4,
-      buttonText: "#f0ebe4",
+      overlay: 0,
+      pageBg: "#141113",
+      text: "#f4ecd6",
+      buttonBg: "#e0313a",
+      buttonText: "#fffaf2",
+      buttonTextAuto: true,
+      buttonStyle: "solid",
     },
   }
 
@@ -27,6 +31,9 @@
     "https://api.whatsapp.com/send?phone=5551981900250&text=Ol%C3%A1%2C%20Gostaria%20de%20fazer%20meu%20pedido!"
   const DEFAULT_CONTENT = {
     handle: "@taikobashi.sushi",
+    title: "Taiko Bashi",
+    subtitle: "Sushi · Porto Alegre",
+    marquee: "Peça já ✱ Delivery ✱ Retirada ✱ Feito na hora",
     links: [
       { text: "Siga Taiko Bashi no instagram", url: "https://www.instagram.com/taikobashi.sushi" },
       { text: "Faça seu pedido no Site", url: "https://taikobashi.com.br/" },
@@ -62,13 +69,70 @@
 
   // Onde fica o botão claro/escuro
   const SWITCH_POS = {
-    top: "Abaixo do nome (padrão)",
+    top: "Abaixo do título (padrão)",
     afterLinks: "Abaixo dos botões",
     afterSocial: "Abaixo dos ícones",
     cornerRight: "Canto superior direito",
     cornerLeft: "Canto superior esquerdo",
     hiddenLight: "Desativado: site sempre no modo claro",
     hiddenDark: "Desativado: site sempre no modo escuro",
+  }
+
+  // Estilos de botão
+  const BUTTON_STYLES = {
+    solid: "Cheio",
+    soft: "Suave",
+    outline: "Contorno",
+  }
+
+  // Fontes do título e da faixa (Google Fonts)
+  const FONTS = {
+    bricolage: { label: "Moderna", family: "Bricolage Grotesque", weight: 800, q: "Bricolage+Grotesque:opsz,wght@12..96,800" },
+    fredoka: { label: "Divertida", family: "Fredoka", weight: 600, q: "Fredoka:wght@600" },
+    shrikhand: { label: "Retrô", family: "Shrikhand", weight: 400, q: "Shrikhand" },
+    bebas: { label: "Impacto", family: "Bebas Neue", weight: 400, q: "Bebas+Neue", upper: true },
+    playfair: { label: "Elegante", family: "Playfair Display", weight: 700, q: "Playfair+Display:wght@700" },
+    inter: { label: "Simples", family: "Inter", weight: 700, q: "Inter:wght@700" },
+  }
+  const DEFAULT_STYLE = { font: "bricolage" }
+
+  // Visuais prontos: combinações testadas (aplicam nos dois modos)
+  const PRESETS = {
+    taiko: {
+      label: "Taiko vermelho",
+      font: "bricolage",
+      radius: 18,
+      light: { pageBg: "#f4ecd6", text: "#1f1a17", buttonBg: "#c8202a", buttonStyle: "solid" },
+      dark: { pageBg: "#141113", text: "#f4ecd6", buttonBg: "#e0313a", buttonStyle: "solid" },
+    },
+    rosa: {
+      label: "Rosa pop",
+      font: "shrikhand",
+      radius: 40,
+      light: { pageBg: "#f9e1ea", text: "#3a0d1a", buttonBg: "#c2185b", buttonStyle: "solid" },
+      dark: { pageBg: "#1d0f15", text: "#f9e1ea", buttonBg: "#f06292", buttonStyle: "solid" },
+    },
+    wasabi: {
+      label: "Wasabi",
+      font: "fredoka",
+      radius: 16,
+      light: { pageBg: "#eef1e4", text: "#1f2a17", buttonBg: "#4f6b1f", buttonStyle: "soft" },
+      dark: { pageBg: "#10140c", text: "#e6edd5", buttonBg: "#9cc24a", buttonStyle: "soft" },
+    },
+    classico: {
+      label: "Preto e branco",
+      font: "inter",
+      radius: 12,
+      light: { pageBg: "#ffffff", text: "#111111", buttonBg: "#111111", buttonStyle: "solid" },
+      dark: { pageBg: "#0e0e0e", text: "#f2f2f2", buttonBg: "#f2f2f2", buttonStyle: "solid" },
+    },
+    elegante: {
+      label: "Elegante",
+      font: "playfair",
+      radius: 2,
+      light: { pageBg: "#efe9df", text: "#2b2622", buttonBg: "#2b2622", buttonStyle: "outline" },
+      dark: { pageBg: "#16130f", text: "#efe4d0", buttonBg: "#c9a86a", buttonStyle: "outline" },
+    },
   }
 
   // Modo fixo quando o botão claro/escuro está desativado (null = visitante escolhe)
@@ -79,14 +143,14 @@
 
   // Tamanhos em px: [padrão, mínimo, máximo]
   const SIZES = {
-    width: [420, 300, 640],
+    width: [440, 300, 640],
     buttonPad: [16, 6, 36],
     buttonFont: [16, 12, 26],
-    buttonRadius: [8, 0, 40],
-    buttonGap: [16, 4, 40],
-    logo: [136, 48, 240],
-    handle: [16, 12, 28],
-    icons: [24, 16, 40],
+    buttonRadius: [18, 0, 40],
+    buttonGap: [12, 4, 40],
+    logo: [88, 48, 240],
+    handle: [15, 12, 28],
+    icons: [22, 16, 40],
   }
   const DEFAULT_SIZES = Object.fromEntries(Object.entries(SIZES).map(([k, v]) => [k, v[0]]))
 
@@ -122,6 +186,10 @@
     return typeof v === "string" ? v.slice(0, max) : ""
   }
 
+  function textOr(v, max, def) {
+    return typeof v === "string" ? v.slice(0, max) : def
+  }
+
   // Só aceita links http(s), e-mail e telefone; "site.com" vira "https://site.com"
   function cleanUrl(v) {
     const u = typeof v === "string" ? v.trim() : ""
@@ -147,11 +215,12 @@
           ? [...new Set(src.library.filter((u) => typeof u === "string" && u))]
           : [],
         overlay: src.overlay == null ? def.overlay : clamp(src.overlay, 0, 90),
+        pageBg: isHex(src.pageBg) ? src.pageBg : def.pageBg,
         text: isHex(src.text) ? src.text : def.text,
         buttonBg: isHex(src.buttonBg) ? src.buttonBg : def.buttonBg,
-        buttonBgOpacity:
-          src.buttonBgOpacity == null ? def.buttonBgOpacity : clamp(src.buttonBgOpacity, 0, 100),
         buttonText: isHex(src.buttonText) ? src.buttonText : def.buttonText,
+        buttonTextAuto: src.buttonTextAuto == null ? def.buttonTextAuto : !!src.buttonTextAuto,
+        buttonStyle: BUTTON_STYLES[src.buttonStyle] ? src.buttonStyle : def.buttonStyle,
         fit: {},
       }
       if (src.fit && typeof src.fit === "object") {
@@ -165,10 +234,16 @@
       showHandle: lay.showHandle !== false,
       switchPos: SWITCH_POS[lay.switchPos] ? lay.switchPos : "top",
     }
+    // Fonte (vale para os dois modos)
+    const sty = (theme && theme.style) || {}
+    out.style = { font: FONTS[sty.font] ? sty.font : DEFAULT_STYLE.font }
     // Textos e links (valem para os dois modos)
     const con = (theme && theme.content) || {}
     out.content = {
-      handle: typeof con.handle === "string" ? con.handle.slice(0, 60) : DEFAULT_CONTENT.handle,
+      handle: textOr(con.handle, 60, DEFAULT_CONTENT.handle),
+      title: textOr(con.title, 40, DEFAULT_CONTENT.title),
+      subtitle: textOr(con.subtitle, 80, DEFAULT_CONTENT.subtitle),
+      marquee: textOr(con.marquee, 120, DEFAULT_CONTENT.marquee),
       links: Array.isArray(con.links)
         ? con.links
             .filter((l) => l && typeof l === "object")
@@ -197,11 +272,6 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
   }
 
-  function rgba(hex, pct) {
-    const [r, g, b] = hexToRgb(hex)
-    return `rgba(${r}, ${g}, ${b}, ${clamp(pct, 0, 100) / 100})`
-  }
-
   function luminance(hex) {
     const [r, g, b] = hexToRgb(hex).map((c) => {
       c /= 255
@@ -215,19 +285,49 @@
     return (l1 + 0.05) / (l2 + 0.05)
   }
 
+  // Letra clara ou escura, a que for mais legível sobre a cor dada
+  const LIGHT_INK = "#fffaf2"
+  const DARK_INK = "#161412"
+  function inkOn(hex) {
+    return contrastRatio(LIGHT_INK, hex) >= contrastRatio(DARK_INK, hex) ? LIGHT_INK : DARK_INK
+  }
+
+  // Cor que de fato aparece nas letras dos botões
+  function buttonInk(t) {
+    return t.buttonTextAuto ? inkOn(t.buttonBg) : t.buttonText
+  }
+
+  // Pares (letra, fundo) que importam para a leitura, conforme o estilo do botão
+  function readability(t) {
+    const pairs = [{ what: "Título e textos", fg: t.text, bg: t.pageBg }]
+    if (t.buttonStyle === "solid") pairs.push({ what: "Letras dos botões", fg: buttonInk(t), bg: t.buttonBg })
+    else if (t.buttonStyle === "outline") pairs.push({ what: "Botões (contorno)", fg: t.buttonBg, bg: t.pageBg })
+    else pairs.push({ what: "Letras dos botões", fg: t.text, bg: t.pageBg })
+    return pairs.map((p) => ({ ...p, ratio: contrastRatio(p.fg, p.bg) }))
+  }
+
   function cssUrl(u) {
     return `url("${String(u).replace(/["\\\n\r]/g, (c) => encodeURIComponent(c))}")`
   }
 
-  // Camada fixa do fundo (no lugar de background-attachment: fixed,
-  // que no celular estica a foto para a altura da página e a deixa borrada)
+  function loadFont(key) {
+    const f = FONTS[key]
+    if (!f || document.getElementById("font-" + key)) return
+    const link = document.createElement("link")
+    link.id = "font-" + key
+    link.rel = "stylesheet"
+    link.href = `https://fonts.googleapis.com/css2?family=${f.q}&display=swap`
+    document.head.appendChild(link)
+  }
+
+  // Camada da foto de destaque
   function bgLayer() {
     let el = document.getElementById("site-bg")
     if (!el) {
       el = document.createElement("div")
       el.id = "site-bg"
       el.setAttribute("aria-hidden", "true")
-      document.body.prepend(el)
+      ;(document.getElementById("hero") || document.body).prepend(el)
     }
     return el
   }
@@ -253,12 +353,74 @@
     parent.style.display = items.length ? "" : "none"
   }
 
+  function setText(sel, text) {
+    const el = document.querySelector(sel)
+    if (!el) return
+    if (el.textContent !== text) el.textContent = text
+    el.hidden = !text.trim()
+  }
+
+  function renderMarquee(text) {
+    const ribbon = document.getElementById("ribbon")
+    if (!ribbon) return
+    const items = text
+      .split("✱")
+      .map((s) => s.trim())
+      .filter(Boolean)
+    ribbon.hidden = !items.length
+    const key = items.join("|")
+    if (ribbon.dataset.key === key) return
+    ribbon.dataset.key = key
+    const track = ribbon.querySelector(".ribbon-track")
+    track.innerHTML = ""
+    // Duas metades iguais: a animação anda 50% e recomeça sem emenda
+    for (let half = 0; half < 2; half++) {
+      const group = document.createElement("span")
+      group.className = "ribbon-group"
+      if (half) group.setAttribute("aria-hidden", "true")
+      for (let r = 0; r < 4; r++) {
+        for (const item of items) {
+          const s = document.createElement("span")
+          s.textContent = item
+          const star = document.createElement("span")
+          star.className = "star"
+          star.textContent = "✱"
+          group.append(s, star)
+        }
+      }
+      track.appendChild(group)
+    }
+  }
+
+  function renderLinkContent(a, text, i) {
+    let num = a.querySelector(".num")
+    let label = a.querySelector(".label")
+    let arrow = a.querySelector(".arrow")
+    if (!num || !label || !arrow) {
+      a.textContent = ""
+      num = document.createElement("span")
+      num.className = "num"
+      label = document.createElement("span")
+      label.className = "label"
+      arrow = document.createElement("span")
+      arrow.className = "arrow"
+      arrow.setAttribute("aria-hidden", "true")
+      arrow.innerHTML = '<ion-icon name="arrow-forward"></ion-icon>'
+      a.append(num, label, arrow)
+    }
+    num.textContent = String(i + 1).padStart(2, "0")
+    if (label.textContent !== text) label.textContent = text
+  }
+
   function renderContent(c) {
     const handle = document.querySelector("#profile p")
     if (handle) handle.textContent = c.handle
     document.documentElement.classList.toggle("empty-handle", !c.handle.trim())
+    setText("#title", c.title)
+    setText("#subtitle", c.subtitle)
+    renderMarquee(c.marquee)
 
-    const ul = document.querySelector("#container > ul")
+    const ul = document.querySelector("#links")
     if (ul) {
       syncChildren(
         ul,
@@ -266,9 +428,9 @@
         () => document.createElement("li"),
         (li, l, i) => {
           const a = li.querySelector("a") || li.appendChild(document.createElement("a"))
-          if (a.textContent !== l.text) a.textContent = l.text
+          renderLinkContent(a, l.text, i)
           setLink(a, l.url)
-          li.style.animationDelay = 0.2 + i * 0.1 + "s"
+          li.style.animationDelay = 0.25 + i * 0.07 + "s"
         }
       )
     }
@@ -293,7 +455,7 @@
   function placeSwitch(pos) {
     const sw = document.getElementById("switch")
     if (!sw) return
-    const anchorId = { afterLinks: "#container > ul", afterSocial: "#social-links" }[pos] || "#profile"
+    const anchorId = { afterLinks: "#links", afterSocial: "#social-links" }[pos] || "#subtitle"
     const anchor = document.querySelector(anchorId)
     if (anchor && anchor.nextElementSibling !== sw) anchor.after(sw)
     const cl = document.documentElement.classList
@@ -306,24 +468,37 @@
   function apply(theme, mode, forcedBg) {
     const full = merge(theme)
     const t = full[mode]
-    const cl = document.documentElement.classList
+    const root = document.documentElement
+    const cl = root.classList
     cl.toggle("hide-logo", !full.layout.showLogo)
     cl.toggle("hide-handle", !full.layout.showHandle)
-    const s = document.documentElement.style
+    for (const k of Object.keys(BUTTON_STYLES)) cl.toggle("btn-" + k, t.buttonStyle === k)
+    const s = root.style
     for (const [k, v] of Object.entries(full.sizes)) s.setProperty(`--size-${k}`, v + "px")
     renderContent(full.content)
     placeSwitch(full.layout.switchPos)
-    const op = t.buttonBgOpacity
 
+    s.setProperty("--page-bg", t.pageBg)
     s.setProperty("--text-color", t.text)
-    s.setProperty("--button-text", t.buttonText)
-    s.setProperty("--surface-color", rgba(t.buttonBg, op))
-    s.setProperty("--surface-color-hover", rgba(t.buttonBg, op < 20 ? op + 3 : Math.min(100, op + 10)))
-    // "Pílulas" atrás do @, ícones e rodapé no modo claro: contrastam com a cor do texto
-    s.setProperty(
-      "--chip-bg",
-      luminance(t.text) > 0.4 ? "rgba(20, 20, 30, 0.72)" : "rgba(255, 255, 255, 0.82)"
-    )
+    s.setProperty("--accent", t.buttonBg)
+    s.setProperty("--on-accent", buttonInk(t))
+    s.setProperty("--on-accent-auto", inkOn(t.buttonBg))
+    s.setProperty("--on-text", inkOn(t.text))
+
+    const font = FONTS[full.style.font]
+    loadFont(full.style.font)
+    s.setProperty("--font-display", `"${font.family}"`)
+    s.setProperty("--display-weight", String(font.weight))
+    s.setProperty("--display-transform", font.upper ? "uppercase" : "none")
+
+    // Barra do navegador no celular com a cor da página
+    let meta = document.querySelector('meta[name="theme-color"]')
+    if (!meta) {
+      meta = document.createElement("meta")
+      meta.name = "theme-color"
+      document.head.appendChild(meta)
+    }
+    meta.content = t.pageBg
 
     let bg = forcedBg
     if (!bg) {
@@ -380,6 +555,9 @@
     SIZES,
     SOCIAL_ICONS,
     SWITCH_POS,
+    BUTTON_STYLES,
+    FONTS,
+    PRESETS,
     forcedMode,
     cleanUrl,
     merge,
@@ -389,5 +567,9 @@
     loadCache,
     saveCache,
     contrastRatio,
+    inkOn,
+    buttonInk,
+    readability,
+    loadFont,
   }
 })()
